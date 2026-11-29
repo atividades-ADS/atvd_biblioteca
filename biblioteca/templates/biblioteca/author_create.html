@@ -1,12 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criação de autor</title>
-</head>
-<body>
-    <h1>Criação de autor</h1>
+{% extends 'base.html' %}
+{% block title %}Novo autor{% endblock %}
+{% block main %}
+<h1>Criação de autor</h1>
 
     <form method="post">
         {% csrf_token %}
@@ -27,6 +22,4 @@
     </form>
 
     <a href="{% url 'listar_livros' %}"><button>Cancelar</button></a>
-
-</body>
-</html>
+{% endblock %}

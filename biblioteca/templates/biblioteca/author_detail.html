@@ -1,11 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Livros</title>
-</head>
-<body>
+{% extends 'base.html' %}
+{% block title %}Detalhes de Autor{% endblock %}
+{% block main %}
     <a href="{% url 'listar_livros' %}"><button>⬅️ Voltar</button></a>
     <h1>{{ author }}</h1>
     <p>Nacionalidade: {{ authors.nationality }}</p>
@@ -18,9 +13,14 @@
                     <img src="{{ livro.capa.url }}" alt="{{ livro.titulo }}" width="80px">
                 {% endif %}
                 {{ livro.titulo }} - {{ livro.ano_publicacao }}.
-                <a href="{% url 'livro_edit_author' livro.id author.id %}"><button>Editar</button></a>
+                <a href="{% url 'livro_edit_author' livro.id author.id %}">
+                {% if livro.registered_by == request.user %}
+                    <a href="{% url 'livro_edit' livro.id %}"><button>Editar</button></a>
+                    <a href="{% url 'livro_delete' livro.id %}"><button>Excluir</button></a>
+                {% endif %}
             </li>
+        {% empty %}
+        <p>Nenhum livro cadastrado</p>
         {% endfor %}
     </ul>
-</body>
-</html>
+{% endblock %}

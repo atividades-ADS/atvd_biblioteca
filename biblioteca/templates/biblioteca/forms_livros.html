@@ -1,11 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page_title }}</title>
-</head>
-<body>
+{% extends 'base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block main %}
     <h1>{{ page_title }}</h1>
 
     <form method="post" enctype="multipart/form-data">
@@ -17,6 +12,4 @@
     </form>
 
     <a href="{% url 'listar_livros' %}"><button>Cancelar</button></a>
-
-</body>
-</html>
+{% endblock %}

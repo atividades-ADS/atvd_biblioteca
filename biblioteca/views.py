@@ -3,9 +3,10 @@ from .models import *
 from .forms import *
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 from django.urls import reverse_lazy, reverse
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 
 
-class listar_livros(ListView):
+class listar_livros(LoginRequiredMixin, ListView):
     model = Livro
     template_name = "biblioteca/listar_livros.html"
     context_object_name = "livros"
@@ -19,11 +20,11 @@ class listar_livros(ListView):
         context["total_livros_disponivels"] = Livro.objects.filter(disponivel=True).count()
         return context
 
-class author_details(DetailView):
+class author_details(LoginRequiredMixin, DetailView):
     model = Author
     template_name = "biblioteca/author_detail.html"
 
-class author_create(CreateView):
+class author_create(LoginRequiredMixin, CreateView):
     model = Author
     fields = ["name", "nationality"]
     template_name = "biblioteca/author_create.html"
@@ -31,7 +32,7 @@ class author_create(CreateView):
     def get_success_url(self):
         return reverse("details_author", kwargs={"pk": self.object.pk})
 
-class livro_create_or_edit(CreateView, UpdateView):
+class livro_create_or_edit(LoginRequiredMixin, UserPassesTestMixin, CreateView, UpdateView):
     model = Livro
     form_class = LivroModelForm
     template_name = "biblioteca/forms_livros.html"
@@ -52,10 +53,24 @@ class livro_create_or_edit(CreateView, UpdateView):
         if author_id:
             return reverse("details_author", kwargs={"pk": author_id})
         return reverse("listar_livros")
+    
+    def form_valid(self, form):
+        if not self.get_object():
+            form.instance.registered_by = self.request.user
+        return super().form_valid(form)
+    
+    def test_func(self):
+        if self.get_object():
+            return self.get_object().registered_by == self.request.user
+        else:
+            return True
 
-class livro_delete(DeleteView):
+class livro_delete(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Livro
     success_url = reverse_lazy("listar_livros")
+    
+    def test_func(self):
+        return self.get_object().registered_by == self.request.user
 
-class sobre(TemplateView):
+class sobre(LoginRequiredMixin, TemplateView):
     template_name = "biblioteca/about.html"

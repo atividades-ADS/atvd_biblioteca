@@ -2,8 +2,7 @@ from django.db import models
 from django.core.validators import MinLengthValidator, MinValueValidator, MaxValueValidator, FileExtensionValidator
 from .validators import validate_file_size
 from django.utils import timezone
-
-
+from django.conf import settings
 
 class Author(models.Model):
     name = models.CharField(max_length=100)
@@ -55,6 +54,7 @@ class Livro(models.Model):
     disponivel = models.BooleanField(default=True)
     authors = models.ManyToManyField(Author, related_name="books")
     categories = models.ManyToManyField(Category, blank=True)
+    registered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, verbose_name="criador", related_name="livros", editable=False, null=True, blank=True)
 
     def __str__(self):
         return f"{self.titulo} - {self.ano_publicacao} - {'Disponível' if self.disponivel else 'Indisponível'}"
